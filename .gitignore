@@ -1,0 +1,11 @@
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.log
+.env
+.env.*
+node_modules/
