@@ -1,0 +1,915 @@
+{
+  "schema_version": "1.0",
+  "release": {
+    "name": "MNN-Pocket-0.3B-Logic-Teacher-soup46",
+    "version": "v1.0.0",
+    "license": "Apache-2.0",
+    "upstream_base": "taobao-mnn/MNN-Pocket-0.3B-Base",
+    "author": "hao",
+    "quantized_tiers": [
+      "Q8_0",
+      "Q4_K_M",
+      "Q4_1"
+    ]
+  },
+  "evaluation_protocol": {
+    "logic100": "Fixed 100-item closed-book logic benchmark (no retrieval). score = correct / 100. Stability: cap = count reaching 400-character cap; loops_gt0 = count with loop detector > 0; repeat_gt03 = count with repeat ratio > 0.3; lengths in characters.",
+    "newtpl": "Fixed 100-item closed-book new-template benchmark (no retrieval). strict = strict-match correct / 100; fair = lenient score / 100 (for yes/no items, negated wording such as 'not belong' is normalized to 'no' before matching). Stability metrics as above.",
+    "eval150": "Fixed 150-item benchmark = knowledge50/fact (50 items) + reason100 (100 items). total = correct / 150. Mixed regime: fact (50 items) and its clean43/clean41 subsets are open-book RAG (top-3 passages retrieved from a locally curated Chinese Wikipedia corpus of 958,335 entries from 7 parquet shards (full) via retrieve(q,'vec',3,'full') using BAAI/bge-m3-based retrieval and injected into the system context (sys_ctx) before answering); reason100 (100 items) is closed-book (no retrieval). clean43 and clean41 are curated clean factual subsets (43 and 41 items) of the eval150 knowledge items and follow the same open-book RAG protocol. Stability metrics as above. avg_len_chars = mean response length in characters."
+  },
+  "evaluation_regime": {
+    "open_book_rag": {
+      "benchmarks": [
+        "eval150.fact (knowledge50)",
+        "eval150.clean43",
+        "eval150.clean41"
+      ],
+      "protocol": "retrieve(q,'vec',3,'full') retrieves top-3 passages from a locally curated Chinese Wikipedia corpus of 958,335 entries (7 parquet shards, full) and injects them into the system context (sys_ctx) before answering; clean43 and clean41 are clean factual subsets of the eval150 knowledge items and use the same protocol."
+    },
+    "closed_book": {
+      "benchmarks": [
+        "eval150.reason (reason100)",
+        "logic100",
+        "newtpl"
+      ],
+      "protocol": "Bare question answering with no retrieval context."
+    },
+    "mixed": {
+      "benchmarks": [
+        "eval150.total"
+      ],
+      "protocol": "150 total = 50 open-book RAG fact items + 100 closed-book reason items; not a purely closed-book score."
+    },
+    "release_scope_warning": "This release contains model weights/tokenizer/chat template (BF16 safetensors + BF16 and quantized GGUF tiers) and documentation only; it does not include BAAI/bge-m3, the Chinese Wikipedia corpus, the knowledge base, index, or retrieval service. Loading any GGUF/Transformers model tier for plain chat is closed-book and does not automatically retrieve; open-book fact/clean scores must not be treated as closed-book or plain-chat results. Reproducing fact/clean requires your own corpus and retrieval pipeline (typically: chunk documents -> embed/index -> retrieve top-3 passages -> inject into the system context -> generate -> score with the same protocol)."
+  },
+  "rag_reference": {
+    "status": "Reference components for data construction and evaluation only; NOT included in the model repository or release package.",
+    "retrieval_model": "BAAI/bge-m3",
+    "evaluation_embedding_service": "text-embedding-bge-m3",
+    "embedding_dimensions_raw": 1024,
+    "local_index_projection": "PCA to 512 dimensions, int8-quantized vectors",
+    "retrieval": "top-3 passages injected into the system context (sys_ctx); evaluation call retrieve(q,'vec',3,'full')",
+    "knowledge_base": "locally curated Chinese Wikipedia corpus, 958,335 entries, from 7 parquet shards (full)",
+    "knowledge_base_dump_date": "unknown / not asserted",
+    "links": {
+      "bge_m3_huggingface": "https://huggingface.co/BAAI/bge-m3",
+      "bge_m3_modelscope": "https://modelscope.cn/models/BAAI/bge-m3",
+      "chinese_wikipedia": "https://zh.wikipedia.org",
+      "wikimedia_zhwiki_dumps": "https://dumps.wikimedia.org/zhwiki/"
+    },
+    "note": "Open-book fact/clean43/clean41 depend on this retrieval setup. The package contains no knowledge base, index, or retrieval service; plain chat is closed-book. Reproducing open-book results requires your own corpus and index."
+  },
+  "notes": [
+    "Primary numbers below are the archived v1.0.0 evaluation results and are the values shown in EVALUATION.md and the model card.",
+    "An independent sequential rerun of soup46 reproduced logic100 69 and newtpl 65/66; eval150 total remained 107, with fact 39 (+1), reason 68 (-1), clean43 37 (+1), clean41 37 (+1). Single-item differences are sampling/evaluation noise.",
+    "Small fixed benchmarks are for release validation only and do not measure general capability or safety comprehensively.",
+    "Evaluation regimes: eval150 fact/clean43/clean41 = open-book RAG (retrieval required); eval150 reason100, logic100, newtpl = closed-book; eval150 total = mixed (50 open-book fact + 100 closed-book reason).",
+    "Quantized GGUF tiers Q8_0, Q4_K_M and Q4_1 are included in v1.0.0 (under gguf/quantized/). quantized_results.soup46 reports each tier's own measured scores; BF16 scores are not substituted for quantized tiers.",
+    "Same-tier Base comparison uses the same-round llama.cpp native-template harness (Base native chat template vs soup46 chat_template.jinja). An older archived Base BF16=104 result belongs to a different backend/environment and is not mixed into the same-tier tables.",
+    "Open-book RAG reference components (BAAI/bge-m3; text-embedding-bge-m3 service; 1024-d raw embeddings; local index PCA 512-d int8; top-3; Chinese Wikipedia corpus 958,335 entries from 7 parquet shards, dump date unknown) are not shipped with the model."
+  ],
+  "models": {
+    "base": {
+      "display_name": "MNN-Pocket-0.3B-Base (upstream)",
+      "logic100": {
+        "score": 60,
+        "n": 100,
+        "families": {
+          "C": "12/12",
+          "E": "2/12",
+          "F": "9/12",
+          "N": "10/12",
+          "O": "7/14",
+          "R": "2/12",
+          "S": "10/12",
+          "T": "8/14"
+        },
+        "cap": 35,
+        "loops_gt0": 19,
+        "repeat_gt03": 4,
+        "avg_len_chars": 409,
+        "median_len_chars": 391
+      },
+      "newtpl": {
+        "strict": 50,
+        "fair": 66,
+        "n": 100,
+        "cap": 22,
+        "loops_gt0": 16,
+        "repeat_gt03": 2,
+        "avg_len_chars": 376,
+        "median_len_chars": 369
+      },
+      "eval150": {
+        "total": 104,
+        "n": 150,
+        "fact": {
+          "ok": 36,
+          "n": 50,
+          "cap": 0,
+          "loops_gt0": 0,
+          "repeat_gt03": 0,
+          "avg_len_chars": 178
+        },
+        "reason": {
+          "ok": 68,
+          "n": 100,
+          "cap": 16,
+          "loops_gt0": 8,
+          "repeat_gt03": 2,
+          "avg_len_chars": 322
+        },
+        "clean43": 34,
+        "clean43_n": 43,
+        "clean41": 33,
+        "clean41_n": 41,
+        "cap": 16,
+        "loops_gt0": 8,
+        "repeat_gt03": 2,
+        "avg_len_chars": 274,
+        "median_len_chars": 233
+      }
+    },
+    "soup46": {
+      "display_name": "MNN-Pocket-0.3B-Logic-Teacher-soup46 (v1.0.0)",
+      "logic100": {
+        "score": 69,
+        "n": 100,
+        "families": {
+          "C": "9/12",
+          "E": "7/12",
+          "F": "10/12",
+          "N": "12/12",
+          "O": "9/14",
+          "R": "6/12",
+          "S": "9/12",
+          "T": "7/14"
+        },
+        "cap": 1,
+        "loops_gt0": 13,
+        "repeat_gt03": 3,
+        "avg_len_chars": 304,
+        "median_len_chars": 304
+      },
+      "newtpl": {
+        "strict": 65,
+        "fair": 66,
+        "n": 100,
+        "cap": 3,
+        "loops_gt0": 11,
+        "repeat_gt03": 1,
+        "avg_len_chars": 284,
+        "median_len_chars": 301
+      },
+      "eval150": {
+        "total": 107,
+        "n": 150,
+        "fact": {
+          "ok": 38,
+          "n": 50,
+          "cap": 1,
+          "loops_gt0": 0,
+          "repeat_gt03": 2,
+          "avg_len_chars": 138
+        },
+        "reason": {
+          "ok": 69,
+          "n": 100,
+          "cap": 13,
+          "loops_gt0": 8,
+          "repeat_gt03": 0,
+          "avg_len_chars": 316
+        },
+        "clean43": 36,
+        "clean43_n": 43,
+        "clean41": 36,
+        "clean41_n": 41,
+        "cap": 14,
+        "loops_gt0": 8,
+        "repeat_gt03": 2,
+        "avg_len_chars": 257,
+        "median_len_chars": 213
+      },
+      "sequential_rerun_check": {
+        "note": "Independent sequential rerun; compare with primary values above. Differences are within +/-1 item except unchanged totals.",
+        "logic100": {
+          "score": 69
+        },
+        "newtpl": {
+          "strict": 65,
+          "fair": 66
+        },
+        "eval150": {
+          "total": 107,
+          "fact": 39,
+          "reason": 68,
+          "clean43": 37,
+          "clean41": 37
+        }
+      }
+    }
+  },
+  "quantized_results": {
+    "tier_metadata": {
+      "BF16": {
+        "positioning": "baseline / preferred tier",
+        "file": "gguf/MNN-Pocket-0.3B-logic-teacher-v8-soup46-bf16.gguf",
+        "bytes": 608214016,
+        "sha256": "d15b96051444641c8c7aebcdfdb6dbea7bd641139850e424d613d70a98c74ff6"
+      },
+      "Q8_0": {
+        "positioning": "recommended quantized tier (~53% of BF16 size); newtpl and stability regress vs BF16",
+        "file": "gguf/quantized/MNN-Pocket-0.3B-Logic-Teacher-soup46-v1.0.0-Q8_0.gguf",
+        "bytes": 324361216,
+        "sha256": "f45f58fe6939f06ca8d1e5084d17b67fe296d336ef6f9bda6c439b25f6ea3a66"
+      },
+      "Q4_K_M": {
+        "positioning": "4-bit size tier (~38% of BF16 size); accuracy and stability loss vs BF16",
+        "file": "gguf/quantized/MNN-Pocket-0.3B-Logic-Teacher-soup46-v1.0.0-Q4_K_M.gguf",
+        "bytes": 233693184,
+        "sha256": "3dad2b5964186c9985ace6a0e785ceb265e877d0f1ec2d2d68fd22b8460e9096"
+      },
+      "Q4_1": {
+        "positioning": "compatibility tier (~36% of BF16 size); compatibility reference only; multiple accuracy regressions vs BF16",
+        "file": "gguf/quantized/MNN-Pocket-0.3B-Logic-Teacher-soup46-v1.0.0-Q4_1.gguf",
+        "bytes": 217586688,
+        "sha256": "65de81233b3a40db9c028a2a2fc95b82276c0fc0bfc91d07c8bb4d767ab0dd93"
+      }
+    },
+    "soup46": {
+      "BF16": {
+        "logic100": {
+          "score": 69,
+          "n": 100,
+          "families": {
+            "C": "9/12",
+            "E": "7/12",
+            "F": "10/12",
+            "N": "12/12",
+            "O": "9/14",
+            "R": "6/12",
+            "S": "9/12",
+            "T": "7/14"
+          },
+          "cap": 1,
+          "loops_gt0": 13,
+          "repeat_gt03": 3,
+          "avg_len_chars": 304,
+          "median_len_chars": 304
+        },
+        "newtpl": {
+          "strict": 65,
+          "fair": 66,
+          "n": 100,
+          "cap": 3,
+          "loops_gt0": 11,
+          "repeat_gt03": 1,
+          "avg_len_chars": 284,
+          "median_len_chars": 301
+        },
+        "eval150": {
+          "total": 107,
+          "n": 150,
+          "fact": {
+            "ok": 38,
+            "n": 50,
+            "cap": 1,
+            "loops_gt0": 0,
+            "repeat_gt03": 2,
+            "avg_len_chars": 138
+          },
+          "reason": {
+            "ok": 69,
+            "n": 100,
+            "cap": 13,
+            "loops_gt0": 8,
+            "repeat_gt03": 0,
+            "avg_len_chars": 316
+          },
+          "clean43": 36,
+          "clean43_n": 43,
+          "clean41": 36,
+          "clean41_n": 41,
+          "cap": 14,
+          "loops_gt0": 8,
+          "repeat_gt03": 2,
+          "avg_len_chars": 257,
+          "median_len_chars": 213
+        }
+      },
+      "Q8_0": {
+        "logic100": {
+          "score": 73,
+          "n": 100,
+          "families": {
+            "C": "12/12",
+            "E": "9/12",
+            "F": "12/12",
+            "N": "12/12",
+            "O": "7/14",
+            "R": "6/12",
+            "S": "7/12",
+            "T": "8/14"
+          },
+          "cap": 4,
+          "loops_gt0": 15,
+          "repeat_gt03": 3,
+          "avg_len_chars": 312,
+          "median_len_chars": 304
+        },
+        "newtpl": {
+          "strict": 57,
+          "fair": 59,
+          "n": 100,
+          "cap": 6,
+          "loops_gt0": 9,
+          "repeat_gt03": 2,
+          "avg_len_chars": 291,
+          "median_len_chars": 288
+        },
+        "eval150": {
+          "total": 109,
+          "n": 150,
+          "fact": {
+            "ok": 37,
+            "n": 50,
+            "cap": 0,
+            "loops_gt0": 0,
+            "repeat_gt03": 1,
+            "avg_len_chars": 129
+          },
+          "reason": {
+            "ok": 72,
+            "n": 100,
+            "cap": 16,
+            "loops_gt0": 4,
+            "repeat_gt03": 1,
+            "avg_len_chars": 319
+          },
+          "clean43": 35,
+          "clean43_n": 43,
+          "clean41": 35,
+          "clean41_n": 41,
+          "cap": 16,
+          "loops_gt0": 4,
+          "repeat_gt03": 2,
+          "avg_len_chars": 256,
+          "median_len_chars": 201
+        }
+      },
+      "Q4_K_M": {
+        "logic100": {
+          "score": 72,
+          "n": 100,
+          "families": {
+            "C": "11/12",
+            "E": "8/12",
+            "F": "12/12",
+            "N": "12/12",
+            "O": "7/14",
+            "R": "6/12",
+            "S": "10/12",
+            "T": "6/14"
+          },
+          "cap": 6,
+          "loops_gt0": 18,
+          "repeat_gt03": 1,
+          "avg_len_chars": 289,
+          "median_len_chars": 291
+        },
+        "newtpl": {
+          "strict": 63,
+          "fair": 63,
+          "n": 100,
+          "cap": 4,
+          "loops_gt0": 11,
+          "repeat_gt03": 2,
+          "avg_len_chars": 262,
+          "median_len_chars": 269
+        },
+        "eval150": {
+          "total": 100,
+          "n": 150,
+          "fact": {
+            "ok": 35,
+            "n": 50,
+            "cap": 1,
+            "loops_gt0": 0,
+            "repeat_gt03": 1,
+            "avg_len_chars": 145
+          },
+          "reason": {
+            "ok": 65,
+            "n": 100,
+            "cap": 22,
+            "loops_gt0": 11,
+            "repeat_gt03": 3,
+            "avg_len_chars": 327
+          },
+          "clean43": 33,
+          "clean43_n": 43,
+          "clean41": 33,
+          "clean41_n": 41,
+          "cap": 23,
+          "loops_gt0": 11,
+          "repeat_gt03": 4,
+          "avg_len_chars": 266,
+          "median_len_chars": 210
+        }
+      },
+      "Q4_1": {
+        "logic100": {
+          "score": 67,
+          "n": 100,
+          "families": {
+            "C": "10/12",
+            "E": "8/12",
+            "F": "12/12",
+            "N": "11/12",
+            "O": "8/14",
+            "R": "3/12",
+            "S": "9/12",
+            "T": "6/14"
+          },
+          "cap": 4,
+          "loops_gt0": 11,
+          "repeat_gt03": 4,
+          "avg_len_chars": 278,
+          "median_len_chars": 255
+        },
+        "newtpl": {
+          "strict": 57,
+          "fair": 58,
+          "n": 100,
+          "cap": 3,
+          "loops_gt0": 8,
+          "repeat_gt03": 1,
+          "avg_len_chars": 290,
+          "median_len_chars": 288
+        },
+        "eval150": {
+          "total": 101,
+          "n": 150,
+          "fact": {
+            "ok": 33,
+            "n": 50,
+            "cap": 3,
+            "loops_gt0": 0,
+            "repeat_gt03": 2,
+            "avg_len_chars": 131
+          },
+          "reason": {
+            "ok": 68,
+            "n": 100,
+            "cap": 14,
+            "loops_gt0": 4,
+            "repeat_gt03": 3,
+            "avg_len_chars": 308
+          },
+          "clean43": 32,
+          "clean43_n": 43,
+          "clean41": 31,
+          "clean41_n": 41,
+          "cap": 17,
+          "loops_gt0": 4,
+          "repeat_gt03": 5,
+          "avg_len_chars": 249,
+          "median_len_chars": 185
+        }
+      }
+    },
+    "base_same_tier_native_harness": {
+      "BF16": {
+        "logic100": {
+          "score": 59,
+          "n": 100,
+          "families": {
+            "C": "11/12",
+            "E": "3/12",
+            "F": "9/12",
+            "N": "10/12",
+            "O": "6/14",
+            "R": "2/12",
+            "S": "10/12",
+            "T": "8/14"
+          },
+          "cap": 36,
+          "loops_gt0": 19,
+          "repeat_gt03": 3,
+          "avg_len_chars": 413,
+          "median_len_chars": 413
+        },
+        "newtpl": {
+          "strict": 50,
+          "fair": 66,
+          "n": 100,
+          "cap": 22,
+          "loops_gt0": 16,
+          "repeat_gt03": 2,
+          "avg_len_chars": 376,
+          "median_len_chars": 369
+        },
+        "eval150": {
+          "total": 96,
+          "n": 150,
+          "fact": {
+            "ok": 31,
+            "n": 50,
+            "cap": 2,
+            "loops_gt0": 0,
+            "repeat_gt03": 2,
+            "avg_len_chars": 187
+          },
+          "reason": {
+            "ok": 65,
+            "n": 100,
+            "cap": 15,
+            "loops_gt0": 9,
+            "repeat_gt03": 2,
+            "avg_len_chars": 312
+          },
+          "clean43": 29,
+          "clean43_n": 43,
+          "clean41": 28,
+          "clean41_n": 41,
+          "cap": 17,
+          "loops_gt0": 9,
+          "repeat_gt03": 4,
+          "avg_len_chars": 270,
+          "median_len_chars": 226
+        }
+      },
+      "Q8_0": {
+        "logic100": {
+          "score": 52,
+          "n": 100,
+          "families": {
+            "C": "8/12",
+            "E": "3/12",
+            "F": "9/12",
+            "N": "9/12",
+            "O": "7/14",
+            "R": "2/12",
+            "S": "9/12",
+            "T": "5/14"
+          },
+          "cap": 32,
+          "loops_gt0": 19,
+          "repeat_gt03": 2,
+          "avg_len_chars": 406,
+          "median_len_chars": 396
+        },
+        "newtpl": {
+          "strict": 45,
+          "fair": 61,
+          "n": 100,
+          "cap": 25,
+          "loops_gt0": 19,
+          "repeat_gt03": 2,
+          "avg_len_chars": 382,
+          "median_len_chars": 404
+        },
+        "eval150": {
+          "total": 101,
+          "n": 150,
+          "fact": {
+            "ok": 34,
+            "n": 50,
+            "cap": 0,
+            "loops_gt0": 0,
+            "repeat_gt03": 0,
+            "avg_len_chars": 171
+          },
+          "reason": {
+            "ok": 67,
+            "n": 100,
+            "cap": 18,
+            "loops_gt0": 10,
+            "repeat_gt03": 2,
+            "avg_len_chars": 318
+          },
+          "clean43": 32,
+          "clean43_n": 43,
+          "clean41": 31,
+          "clean41_n": 41,
+          "cap": 18,
+          "loops_gt0": 10,
+          "repeat_gt03": 2,
+          "avg_len_chars": 269,
+          "median_len_chars": 210
+        }
+      },
+      "Q4_K_M": {
+        "logic100": {
+          "score": 64,
+          "n": 100,
+          "families": {
+            "C": "10/12",
+            "E": "8/12",
+            "F": "10/12",
+            "N": "8/12",
+            "O": "7/14",
+            "R": "3/12",
+            "S": "11/12",
+            "T": "7/14"
+          },
+          "cap": 23,
+          "loops_gt0": 17,
+          "repeat_gt03": 5,
+          "avg_len_chars": 379,
+          "median_len_chars": 362
+        },
+        "newtpl": {
+          "strict": 40,
+          "fair": 55,
+          "n": 100,
+          "cap": 31,
+          "loops_gt0": 20,
+          "repeat_gt03": 3,
+          "avg_len_chars": 397,
+          "median_len_chars": 401
+        },
+        "eval150": {
+          "total": 92,
+          "n": 150,
+          "fact": {
+            "ok": 30,
+            "n": 50,
+            "cap": 1,
+            "loops_gt0": 0,
+            "repeat_gt03": 1,
+            "avg_len_chars": 204
+          },
+          "reason": {
+            "ok": 62,
+            "n": 100,
+            "cap": 18,
+            "loops_gt0": 7,
+            "repeat_gt03": 2,
+            "avg_len_chars": 298
+          },
+          "clean43": 28,
+          "clean43_n": 43,
+          "clean41": 28,
+          "clean41_n": 41,
+          "cap": 19,
+          "loops_gt0": 7,
+          "repeat_gt03": 3,
+          "avg_len_chars": 267,
+          "median_len_chars": 233
+        }
+      },
+      "Q4_1": {
+        "logic100": {
+          "score": 50,
+          "n": 100,
+          "families": {
+            "C": "10/12",
+            "E": "3/12",
+            "F": "8/12",
+            "N": "8/12",
+            "O": "6/14",
+            "R": "1/12",
+            "S": "8/12",
+            "T": "6/14"
+          },
+          "cap": 30,
+          "loops_gt0": 18,
+          "repeat_gt03": 4,
+          "avg_len_chars": 373,
+          "median_len_chars": 328
+        },
+        "newtpl": {
+          "strict": 30,
+          "fair": 49,
+          "n": 100,
+          "cap": 32,
+          "loops_gt0": 20,
+          "repeat_gt03": 2,
+          "avg_len_chars": 415,
+          "median_len_chars": 425
+        },
+        "eval150": {
+          "total": 89,
+          "n": 150,
+          "fact": {
+            "ok": 31,
+            "n": 50,
+            "cap": 3,
+            "loops_gt0": 0,
+            "repeat_gt03": 1,
+            "avg_len_chars": 286
+          },
+          "reason": {
+            "ok": 58,
+            "n": 100,
+            "cap": 23,
+            "loops_gt0": 12,
+            "repeat_gt03": 4,
+            "avg_len_chars": 330
+          },
+          "clean43": 29,
+          "clean43_n": 43,
+          "clean41": 28,
+          "clean41_n": 41,
+          "cap": 26,
+          "loops_gt0": 12,
+          "repeat_gt03": 5,
+          "avg_len_chars": 315,
+          "median_len_chars": 279
+        }
+      }
+    },
+    "accuracy_summary": {
+      "base": {
+        "BF16": {
+          "logic100": 59,
+          "reason100": 65,
+          "fact_knowledge50": 31,
+          "clean43": 29,
+          "clean41": 28,
+          "newtpl_strict": 50,
+          "newtpl_fair": 66,
+          "eval150_total": 96
+        },
+        "Q8_0": {
+          "logic100": 52,
+          "reason100": 67,
+          "fact_knowledge50": 34,
+          "clean43": 32,
+          "clean41": 31,
+          "newtpl_strict": 45,
+          "newtpl_fair": 61,
+          "eval150_total": 101
+        },
+        "Q4_K_M": {
+          "logic100": 64,
+          "reason100": 62,
+          "fact_knowledge50": 30,
+          "clean43": 28,
+          "clean41": 28,
+          "newtpl_strict": 40,
+          "newtpl_fair": 55,
+          "eval150_total": 92
+        },
+        "Q4_1": {
+          "logic100": 50,
+          "reason100": 58,
+          "fact_knowledge50": 31,
+          "clean43": 29,
+          "clean41": 28,
+          "newtpl_strict": 30,
+          "newtpl_fair": 49,
+          "eval150_total": 89
+        }
+      },
+      "soup46": {
+        "BF16": {
+          "logic100": 69,
+          "reason100": 69,
+          "fact_knowledge50": 38,
+          "clean43": 36,
+          "clean41": 36,
+          "newtpl_strict": 65,
+          "newtpl_fair": 66,
+          "eval150_total": 107
+        },
+        "Q8_0": {
+          "logic100": 73,
+          "reason100": 72,
+          "fact_knowledge50": 37,
+          "clean43": 35,
+          "clean41": 35,
+          "newtpl_strict": 57,
+          "newtpl_fair": 59,
+          "eval150_total": 109
+        },
+        "Q4_K_M": {
+          "logic100": 72,
+          "reason100": 65,
+          "fact_knowledge50": 35,
+          "clean43": 33,
+          "clean41": 33,
+          "newtpl_strict": 63,
+          "newtpl_fair": 63,
+          "eval150_total": 100
+        },
+        "Q4_1": {
+          "logic100": 67,
+          "reason100": 68,
+          "fact_knowledge50": 33,
+          "clean43": 32,
+          "clean41": 31,
+          "newtpl_strict": 57,
+          "newtpl_fair": 58,
+          "eval150_total": 101
+        }
+      }
+    },
+    "same_tier_delta_soup46_minus_base": {
+      "BF16": {
+        "logic100": 10,
+        "reason100": 4,
+        "fact_knowledge50": 7,
+        "clean43": 7,
+        "clean41": 8,
+        "newtpl_strict": 15,
+        "newtpl_fair": 0,
+        "eval150_total": 11
+      },
+      "Q8_0": {
+        "logic100": 21,
+        "reason100": 5,
+        "fact_knowledge50": 3,
+        "clean43": 3,
+        "clean41": 4,
+        "newtpl_strict": 12,
+        "newtpl_fair": -2,
+        "eval150_total": 8
+      },
+      "Q4_K_M": {
+        "logic100": 8,
+        "reason100": 3,
+        "fact_knowledge50": 5,
+        "clean43": 5,
+        "clean41": 5,
+        "newtpl_strict": 23,
+        "newtpl_fair": 8,
+        "eval150_total": 8
+      },
+      "Q4_1": {
+        "logic100": 17,
+        "reason100": 10,
+        "fact_knowledge50": 2,
+        "clean43": 3,
+        "clean41": 3,
+        "newtpl_strict": 27,
+        "newtpl_fair": 9,
+        "eval150_total": 12
+      }
+    },
+    "quantization_retention_vs_bf16": {
+      "soup46_Q8_0_minus_bf16": {
+        "logic100": 4,
+        "reason100": 3,
+        "fact_knowledge50": -1,
+        "clean43": -1,
+        "clean41": -1,
+        "newtpl_strict": -8,
+        "newtpl_fair": -7,
+        "eval150_total": 2
+      },
+      "base_Q8_0_minus_bf16": {
+        "logic100": -7,
+        "reason100": 2,
+        "fact_knowledge50": 3,
+        "clean43": 3,
+        "clean41": 3,
+        "newtpl_strict": -5,
+        "newtpl_fair": -5,
+        "eval150_total": 5
+      },
+      "soup46_Q4_K_M_minus_bf16": {
+        "logic100": 3,
+        "reason100": -4,
+        "fact_knowledge50": -3,
+        "clean43": -3,
+        "clean41": -3,
+        "newtpl_strict": -2,
+        "newtpl_fair": -3,
+        "eval150_total": -7
+      },
+      "base_Q4_K_M_minus_bf16": {
+        "logic100": 5,
+        "reason100": -3,
+        "fact_knowledge50": -1,
+        "clean43": -1,
+        "clean41": 0,
+        "newtpl_strict": -10,
+        "newtpl_fair": -11,
+        "eval150_total": -4
+      },
+      "soup46_Q4_1_minus_bf16": {
+        "logic100": -2,
+        "reason100": -1,
+        "fact_knowledge50": -5,
+        "clean43": -4,
+        "clean41": -5,
+        "newtpl_strict": -8,
+        "newtpl_fair": -8,
+        "eval150_total": -6
+      },
+      "base_Q4_1_minus_bf16": {
+        "logic100": -9,
+        "reason100": -7,
+        "fact_knowledge50": 0,
+        "clean43": 0,
+        "clean41": 0,
+        "newtpl_strict": -20,
+        "newtpl_fair": -17,
+        "eval150_total": -7
+      }
+    },
+    "harness_note": "Same-round llama.cpp native-template harness: Base and soup46 each use their own native chat template and identical scripts/parameters; soup46 BF16 uses the archived primary results from the same scripts. Each quantized tier was evaluated once over the full five-dimensional suite. Archived Base BF16=104 is a different backend/environment and is not mixed into these tables."
+  }
+}
