@@ -23,7 +23,7 @@ tags:
 > **非官方衍生版本 / Unofficial derivative.** This model is modified, fine-tuned, and weight-interpolated from `taobao-mnn/MNN-Pocket-0.3B-Base`. It is **not** an official release of taobao-mnn, the MNN project, or the MNN-Pocket authors, and it is not endorsed by them. 本模型基于 `taobao-mnn/MNN-Pocket-0.3B-Base` 修改、微调并做权重融合，**并非** taobao-mnn / MNN 作者官方版本，也不代表原作者立场。
 
 - **Author:** hao
-- **Repositories:** [ModelScope 主模型](https://www.modelscope.cn/models/dyang00/MNN-Pocket-0.3B-Logic-Teacher-soup46) · [ModelScope GGUF](https://www.modelscope.cn/models/dyang00/MNN-Pocket-0.3B-Logic-Teacher-soup46-GGUF) · [GitHub](https://github.com/newlhaody00/MNN-Pocket-0.3B-Logic-Teacher-soup46)
+- **Repositories:** [Hugging Face 主模型](https://huggingface.co/lhaody/MNN-Pocket-0.3B-Logic-Teacher-soup46) · [Hugging Face GGUF](https://huggingface.co/lhaody/MNN-Pocket-0.3B-Logic-Teacher-soup46-GGUF) · [ModelScope 主模型](https://www.modelscope.cn/models/dyang00/MNN-Pocket-0.3B-Logic-Teacher-soup46) · [ModelScope GGUF](https://www.modelscope.cn/models/dyang00/MNN-Pocket-0.3B-Logic-Teacher-soup46-GGUF) · [GitHub](https://github.com/newlhaody00/MNN-Pocket-0.3B-Logic-Teacher-soup46)
 - **License:** Apache License 2.0 (full text in `LICENSE`; attribution in `NOTICE`)
 - **Suggested external name:** `MNN-Pocket-0.3B-Logic-Teacher-soup46`
 - **Release version:** `v1.0.0`
@@ -220,7 +220,7 @@ GGUF 发布包（`gguf/` 目录；与 `hf/` 共用同一模型仓库或分仓库
 ### 8. 作者与仓库地址
 
 - 作者 / Author: hao
-- Hugging Face: 暂未发布（待更新）
+- Hugging Face: [lhaody/MNN-Pocket-0.3B-Logic-Teacher-soup46](https://huggingface.co/lhaody/MNN-Pocket-0.3B-Logic-Teacher-soup46)
 - ModelScope: [dyang00/MNN-Pocket-0.3B-Logic-Teacher-soup46](https://www.modelscope.cn/models/dyang00/MNN-Pocket-0.3B-Logic-Teacher-soup46)
 - GitHub: [newlhaody00/MNN-Pocket-0.3B-Logic-Teacher-soup46](https://github.com/newlhaody00/MNN-Pocket-0.3B-Logic-Teacher-soup46)
 
@@ -414,6 +414,6 @@ The GGUF package (`gguf/` folder; may be uploaded with the main repository or as
 ### 8. Author and repositories
 
 - Author: hao
-- Hugging Face: not yet published (to be updated)
+- Hugging Face: [lhaody/MNN-Pocket-0.3B-Logic-Teacher-soup46](https://huggingface.co/lhaody/MNN-Pocket-0.3B-Logic-Teacher-soup46)
 - ModelScope: [dyang00/MNN-Pocket-0.3B-Logic-Teacher-soup46](https://www.modelscope.cn/models/dyang00/MNN-Pocket-0.3B-Logic-Teacher-soup46)
 - GitHub: [newlhaody00/MNN-Pocket-0.3B-Logic-Teacher-soup46](https://github.com/newlhaody00/MNN-Pocket-0.3B-Logic-Teacher-soup46)
