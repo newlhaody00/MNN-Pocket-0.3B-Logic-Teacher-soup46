@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原始模型 → soup46：小模型升级成绩单</title>
+<style>
+  :root{
+    --bg:#f7f5f0; --card:#ffffff; --line:#e9e3d6; --line-soft:#f0ebe0;
+    --ink:#14171e; --ink-2:#3a4256; --muted:#7c7a72;
+    --accent:#2f6f5e; --accent-soft:#e6f0ec; --accent-ink:#1f4f43;
+    --old:#cfc5b2; --old-ink:#8c8576; --warn:#b06367; --warn-soft:#f6e7e4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+  body{
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    font-size:15px;line-height:1.62;-webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:980px;margin:0 auto;padding:36px 24px 56px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.12em;color:var(--accent-ink);
+    background:var(--accent-soft);border:1px solid rgba(47,111,94,.16);
+    padding:5px 12px;border-radius:999px;font-weight:600;
+  }
+  .kicker svg{width:13px;height:13px}
+  h1,h2,h3{font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-weight:600;color:var(--ink);margin:0}
+  h1{font-size:38px;line-height:1.25;letter-spacing:-.01em;margin:18px 0 12px}
+  h1 .accent{color:var(--accent)}
+  .lede{font-size:16px;color:var(--ink-2);max-width:720px;margin:0 0 22px}
+  .hero-strip{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 4px 16px -2px rgba(20,23,30,.06);
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden;
+  }
+  .hero-stat{padding:18px 20px;border-left:1px solid var(--line-soft)}
+  .hero-stat:first-child{border-left:0}
+  .hero-stat .label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .hero-stat .nums{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+  .hero-stat .nums b{font-size:21px;color:var(--old-ink);font-weight:600}
+  .hero-stat .nums i{font-style:normal;color:var(--muted);font-size:13px}
+  .hero-stat .nums strong{font-size:27px;color:var(--accent);font-weight:700;letter-spacing:-.02em}
+  .hero-stat .delta{display:inline-block;margin-top:3px;font-size:12px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:1px 8px}
+  .hero-stat .delta.warn{color:#7b3e40;background:var(--warn-soft)}
+
+  section{margin-top:46px}
+  .section-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .section-icon{
+    flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--accent-soft);
+    display:grid;place-items:center;color:var(--accent);margin-top:2px;
+  }
+  .section-icon svg{width:18px;height:18px}
+  h2{font-size:25px;line-height:1.3}
+  .section-head p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 4px 16px -2px rgba(20,23,30,.06);padding:20px 22px;
+  }
+  .chart-card{padding:6px 22px}
+  .bench{padding:17px 0;border-top:1px solid var(--line-soft)}
+  .bench:first-child{border-top:0}
+  .b-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:9px}
+  .b-label strong{font-size:15px;font-weight:600;color:var(--ink)}
+  .b-label span{font-size:12px;color:var(--muted);margin-left:7px}
+  .b-nums{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+  .b-nums .old{color:var(--old-ink);font-size:15px;font-weight:600}
+  .b-nums .arrow{color:var(--muted);font-size:12px}
+  .b-nums .new{color:var(--accent);font-size:21px;font-weight:700;letter-spacing:-.01em}
+  .b-nums .delta{font-size:12px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:1px 8px;margin-left:2px}
+  .b-nums .delta.zero{color:var(--muted);background:var(--line-soft)}
+  .b-bars{display:grid;gap:5px}
+  .bar-row{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:10px}
+  .bar-key{font-size:11px;color:var(--muted);text-align:right;white-space:nowrap}
+  .track{height:11px;background:#f3efe6;border-radius:999px;overflow:hidden}
+  .track.tall{height:13px}
+  .fill{height:100%;border-radius:999px}
+  .fill.old{background:var(--old)}
+  .fill.new{background:var(--accent)}
+  .b-sub{font-size:11.5px;color:var(--muted);margin:7px 0 0 58px}
+  .note-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip-note{font-size:12px;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+  .chip-note b{color:var(--accent-ink);font-weight:600}
+
+  .cap-card{margin-bottom:14px}
+  .cap-copy h3{font-size:17px;margin:0 0 3px}
+  .cap-copy p{margin:0;color:var(--muted);font-size:12.5px}
+  .dot-comparison{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:16px 0 12px}
+  .dots-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+  .dots-head span{font-size:12px;color:var(--muted)}
+  .dots-head strong{font-size:22px;letter-spacing:-.01em;font-weight:700}
+  .dots-col:first-child .dots-head strong{color:var(--warn)}
+  .dots-col:last-child .dots-head strong{color:var(--accent)}
+  .dots{display:grid;grid-template-columns:repeat(20,1fr);gap:4px}
+  .dot{width:100%;aspect-ratio:1;border-radius:50%;background:#f0ebe0}
+  .dots.before .dot.on{background:var(--warn)}
+  .dots.after .dot.on{background:var(--accent)}
+  .cap-foot{margin:0;padding-top:11px;border-top:1px solid var(--line-soft);font-size:13px;color:var(--ink-2)}
+  .mini-list{display:grid;gap:0}
+  .mini{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line-soft)}
+  .mini:first-child{border-top:0;padding-top:2px}
+  .mini:last-child{padding-bottom:2px}
+  .mini-label strong{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+  .mini-label span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .mini-val{display:flex;align-items:baseline;gap:7px;white-space:nowrap;flex:0 0 auto}
+  .mini-val span{color:var(--old-ink);font-size:14px;font-weight:600}
+  .mini-val i{font-style:normal;color:var(--muted);font-size:12px}
+  .mini-val b{color:var(--accent);font-size:19px;font-weight:700;letter-spacing:-.01em}
+  .mini-val em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:1px 7px}
+
+  .takeaway{background:var(--accent-ink);color:#f4f1e8;border-radius:16px;padding:22px 24px;margin-top:46px}
+  .takeaway h2{color:#f4f1e8;font-size:21px;margin-bottom:8px}
+  .takeaway p{margin:0;font-size:14.5px;line-height:1.72;color:#e4e9e2}
+  .takeaway strong{color:#fff;font-weight:600}
+  .footnote{margin-top:22px;color:var(--muted);font-size:11.5px;line-height:1.7;border-top:1px solid var(--line);padding-top:14px}
+  .footnote b{color:var(--ink-2);font-weight:600}
+  .footnote code{font-family:"Cascadia Mono","Consolas",monospace;font-size:10.5px;background:#efeae0;border-radius:4px;padding:1px 4px;color:var(--ink-2)}
+
+  @media (max-width:760px){
+    .page{padding:24px 16px 40px}
+    h1{font-size:30px}
+    .hero-strip{grid-template-columns:1fr 1fr}
+    .hero-stat{border-left:0;border-top:1px solid var(--line-soft)}
+    .hero-stat:nth-child(2){border-left:1px solid var(--line-soft)}
+    .hero-stat:nth-child(3),.hero-stat:nth-child(4){border-top:1px solid var(--line-soft)}
+    .hero-stat:nth-child(3){border-left:0}
+    .chart-card{padding:4px 16px}
+    .b-top{align-items:flex-start}
+    .b-bars{grid-template-columns:1fr}
+    .bar-row{grid-template-columns:40px 1fr}
+    .b-sub{margin-left:50px}
+    .dot-comparison{grid-template-columns:1fr;gap:14px}
+    .dots{grid-template-columns:repeat(20,1fr);gap:3px}
+    .mini{align-items:flex-start}
+  }
+  @media print{
+    body{background:#fff}.card,.hero-strip{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="kicker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+      MNN-Pocket 0.3B · 小模型升级成绩单
+    </div>
+    <h1>原始模型 → <span class="accent">soup46</span><br>更准、更稳、更干脆</h1>
+    <p class="lede">同一套考卷、同样的题，升级前和现在线上版本的对比。数字越大表示答对越多；稳定性那块数字越小越好。</p>
+    <div class="hero-strip">
+      <div class="hero-stat"><span class="label">逻辑题答对率</span><div class="nums"><b>60%</b><i>→</i><strong>69%</strong></div><span class="delta">+9 分</span></div>
+      <div class="hero-stat"><span class="label">新模板 · 严格判分</span><div class="nums"><b>50%</b><i>→</i><strong>65%</strong></div><span class="delta">+15 分</span></div>
+      <div class="hero-stat"><span class="label">整卷总正确率（150 题）</span><div class="nums"><b>69%</b><i>→</i><strong>71%</strong></div><span class="delta">104 → 107 题</span></div>
+      <div class="hero-stat"><span class="label">逻辑题“答到上限没答完”</span><div class="nums"><b>35 题</b><i>→</i><strong>1 题</strong></div><span class="delta">问题少 34 题</span></div>
+    </div>
+  </header>
+
+  <section id="accuracy">
+    <div class="section-head">
+      <div class="section-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+      </div>
+      <div><h2>做题更准了</h2><p>同样的题，soup46 答对了更多；新模板的提升最明显。</p></div>
+    </div>
+    <div class="card chart-card">
+      <div class="bench">
+        <div class="b-top"><div class="b-label"><strong>新模板 · 严格判分</strong><span>100 道题</span></div>
+          <div class="b-nums"><span class="old">50%</span><span class="arrow">→</span><strong class="new">65%</strong><span class="delta">+15 分</span></div></div>
+        <div class="b-bars">
+          <div class="bar-row"><span class="bar-key">原始模型</span><div class="track"><div class="fill old" style="width:50%"></div></div></div>
+          <div class="bar-row"><span class="bar-key">soup46</span><div class="track tall"><div class="fill new" style="width:65%"></div></div></div>
+        </div>
+        <div class="b-sub">答对题数：50 / 100 → 65 / 100</div>
+      </div>
+      <div class="bench">
+        <div class="b-top"><div class="b-label"><strong>逻辑题</strong><span>logic100 · 100 道题</span></div>
+          <div class="b-nums"><span class="old">60%</span><span class="arrow">→</span><strong class="new">69%</strong><span class="delta">+9 分</span></div></div>
+        <div class="b-bars">
+          <div class="bar-row"><span class="bar-key">原始模型</span><div class="track"><div class="fill old" style="width:60%"></div></div></div>
+          <div class="bar-row"><span class="bar-key">soup46</span><div class="track tall"><div class="fill new" style="width:69%"></div></div></div>
+        </div>
+        <div class="b-sub">答对题数：60 / 100 → 69 / 100</div>
+      </div>
+      <div class="bench">
+        <div class="b-top"><div class="b-label"><strong>整卷总正确率</strong><span>eval150 · 150 道题</span></div>
+          <div class="b-nums"><span class="old">69%</span><span class="arrow">→</span><strong class="new">71%</strong><span class="delta">+3 题</span></div></div>
+        <div class="b-bars">
+          <div class="bar-row"><span class="bar-key">原始模型</span><div class="track"><div class="fill old" style="width:69.3%"></div></div></div>
+          <div class="bar-row"><span class="bar-key">soup46</span><div class="track tall"><div class="fill new" style="width:71.3%"></div></div></div>
+        </div>
+        <div class="b-sub">答对题数：104 / 150 → 107 / 150</div>
+      </div>
+      <div class="bench">
+        <div class="b-top"><div class="b-label"><strong>干净知识</strong><span>clean43 · 43 道题</span></div>
+          <div class="b-nums"><span class="old">79%</span><span class="arrow">→</span><strong class="new">84%</strong><span class="delta">+2 题</span></div></div>
+        <div class="b-bars">
+          <div class="bar-row"><span class="bar-key">原始模型</span><div class="track"><div class="fill old" style="width:79.1%"></div></div></div>
+          <div class="bar-row"><span class="bar-key">soup46</span><div class="track tall"><div class="fill new" style="width:83.7%"></div></div></div>
+        </div>
+        <div class="b-sub">答对题数：34 / 43 → 36 / 43</div>
+      </div>
+      <div class="bench">
+        <div class="b-top"><div class="b-label"><strong>知识题</strong><span>knowledge50 · 50 道题</span></div>
+          <div class="b-nums"><span class="old">72%</span><span class="arrow">→</span><strong class="new">76%</strong><span class="delta">+2 题</span></div></div>
+        <div class="b-bars">
+          <div class="bar-row"><span class="bar-key">原始模型</span><div class="track"><div class="fill old" style="width:72%"></div></div></div>
+          <div class="bar-row"><span class="bar-key">soup46</span><div class="track tall"><div class="fill new" style="width:76%"></div></div></div>
+        </div>
+        <div class="b-sub">答对题数：36 / 50 → 38 / 50</div>
+      </div>
+      <div class="bench">
+        <div class="b-top"><div class="b-label"><strong>推理题</strong><span>reason100 · 100 道题</span></div>
+          <div class="b-nums"><span class="old">68%</span><span class="arrow">→</span><strong class="new">69%</strong><span class="delta">+1 题</span></div></div>
+        <div class="b-bars">
+          <div class="bar-row"><span class="bar-key">原始模型</span><div class="track"><div class="fill old" style="width:68%"></div></div></div>
+          <div class="bar-row"><span class="bar-key">soup46</span><div class="track tall"><div class="fill new" style="width:69%"></div></div></div>
+        </div>
+        <div class="b-sub">答对题数：68 / 100 → 69 / 100</div>
+      </div>
+    </div>
+    <div class="note-row">
+      <span class="chip-note">新模板 · 宽松判分：<b>66% → 66%</b>（持平，原本就不弱）</span>
+      <span class="chip-note">另一组干净知识（41 题）：<b>33 → 36</b>（+3 题）</span>
+    </div>
+  </section>
+
+  <section id="stability">
+    <div class="section-head">
+      <div class="section-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-2.8 8.2-7 10-4.2-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <div><h2>更稳了：刹得住、不绕圈、更干脆</h2><p>答到字数上限还没收尾、绕圈重复的情况大幅减少，答案也更短更直接。</p></div>
+    </div>
+    <div class="card cap-card">
+      <div class="cap-copy">
+        <h3>逻辑题：写到上限还没答完</h3>
+        <p>每格代表 1 道题（共 100 道）。亮色格子越多，说明越多题写到 400 字上限还没亮出结论。</p>
+      </div>
+      <div class="dot-comparison">
+        <div class="dots-col">
+          <div class="dots-head"><span>原始模型</span><strong>35 题</strong></div>
+          <div class="dots before" id="dotsBefore" aria-label="原始模型有 35 道逻辑题答到上限"></div>
+        </div>
+        <div class="dots-col">
+          <div class="dots-head"><span>soup46</span><strong>1 题</strong></div>
+          <div class="dots after" id="dotsAfter" aria-label="soup46 有 1 道逻辑题答到上限"></div>
+        </div>
+      </div>
+      <p class="cap-foot">从 35 题降到 1 题：以前每 100 道逻辑题有三分之一写不完，现在几乎都能收住。</p>
+    </div>
+    <div class="card mini-list">
+      <div class="mini">
+        <div class="mini-label"><strong>逻辑题：出现绕圈/循环</strong><span>自动检测到循环词的题数</span></div>
+        <div class="mini-val"><span>19</span><i>→</i><b>13</b><em>−6</em></div>
+      </div>
+      <div class="mini">
+        <div class="mini-label"><strong>逻辑题：明显重复啰嗦</strong><span>重复度超过阈值的题数</span></div>
+        <div class="mini-val"><span>4</span><i>→</i><b>3</b><em>−1</em></div>
+      </div>
+      <div class="mini">
+        <div class="mini-label"><strong>推理题：写到上限还没答完</strong><span>100 道推理题里</span></div>
+        <div class="mini-val"><span>16</span><i>→</i><b>13</b><em>−3</em></div>
+      </div>
+      <div class="mini">
+        <div class="mini-label"><strong>推理题：明显重复啰嗦</strong><span>重复度超过阈值的题数</span></div>
+        <div class="mini-val"><span>2</span><i>→</i><b>0</b><em>清零</em></div>
+      </div>
+      <div class="mini">
+        <div class="mini-label"><strong>平均答题字数 · 逻辑题</strong><span>同样答对，说得更短更直接</span></div>
+        <div class="mini-val"><span>409 字</span><i>→</i><b>304 字</b><em>短 26%</em></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="takeaway">
+    <h2>一句话看懂</h2>
+    <p>soup46 不是每一项都暴涨（推理只多对 1 题、宽松新模板持平），但最影响体验的几件事都明显变好了：<strong>逻辑题多对 9 道、新模板严格判分多对 15 道、写不完的题从 35 道降到 1 道，答案还短了约四分之一</strong>。用起来就是：更少绕圈、更少答到一半刹不住，结论来得更快更清楚。</p>
+  </section>
+
+  <footer class="footnote">
+    <b>数据口径：</b>三套固定评测为 logic100（逻辑 100 题）、新模板 100 题（严格判分 / 宽松判分）、eval150（知识 50 题 + 推理 100 题）。原始模型（MNN-Pocket-0.3B-Base）与 soup46 使用同一套评测与判分口径；百分比 = 答对题数 ÷ 题数（四舍五入到整数），单题级别 ±1 题差异属于采样与评测噪声。soup46 是把两版微调模型按 54% : 46% 的权重线性插值得到的均衡版本，不是换成了更大的模型，也不是全参重训。<br>
+    <b>数据文件：</b>完整口径与结构化指标见同目录 <code>EVALUATION.md</code> 与 <code>metrics.json</code>。
+  </footer>
+</main>
+<script>
+  function fillDots(id, n){
+    var el = document.getElementById(id);
+    if(!el) return;
+    var frag = document.createDocumentFragment();
+    for(var i=0;i<100;i++){
+      var d = document.createElement('span');
+      d.className = 'dot' + (i < n ? ' on' : '');
+      frag.appendChild(d);
+    }
+    el.appendChild(frag);
+  }
+  fillDots('dotsBefore', 35);
+  fillDots('dotsAfter', 1);
+</script>
+</body>
+</html>
